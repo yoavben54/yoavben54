@@ -7,6 +7,7 @@ import { COLORS } from '../constants/theme';
 import DashboardScreen from '../screens/DashboardScreen';
 import StockDetailScreen from '../screens/StockDetailScreen';
 import AlertsScreen from '../screens/AlertsScreen';
+import BacktestScreen from '../screens/BacktestScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
 import { useApp } from '../context/AppContext';
@@ -70,6 +71,7 @@ export default function AppNavigator() {
           let iconName;
           if (route.name === 'Dashboard') iconName = 'bar-chart-2';
           else if (route.name === 'Alerts') iconName = 'bell';
+          else if (route.name === 'Backtest') iconName = 'clock';
           else if (route.name === 'Settings') iconName = 'settings';
           return <Feather name={iconName} size={size} color={color} />;
         },
@@ -102,6 +104,7 @@ export default function AppNavigator() {
           },
         }}
       />
+      <Tab.Screen name="Backtest" component={BacktestScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );

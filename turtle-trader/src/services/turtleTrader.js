@@ -270,19 +270,36 @@ export function analyzeTurtleSignals(candles, config = {}) {
     momentum: +momentum[latest]?.toFixed(2),
     sma50: sma50 ? +sma50.toFixed(2) : null,
     sma200: sma200 ? +sma200.toFixed(2) : null,
-    chartData: {
-      prices: candles.slice(-60).map((c) => ({ date: c.date, value: c.close })),
-      upperChannel: candles.slice(-60).map((_, i) => {
-        const idx = candles.length - 60 + i;
-        return { date: candles[idx]?.date, value: entryChannel.upper[idx] };
-      }),
-      lowerChannel: candles.slice(-60).map((_, i) => {
-        const idx = candles.length - 60 + i;
-        return { date: candles[idx]?.date, value: entryChannel.lower[idx] };
-      }),
-      volumes: candles.slice(-60).map((c) => ({ date: c.date, value: c.volume })),
-    },
+    chartData: buildChartData(candles, entryChannel),
     historicalSignals,
+  };
+}
+
+/** How many trailing bars the detail chart renders. */
+const CHART_WINDOW = 60;
+
+/**
+ * Slice the trailing chart window and align the Donchian overlay to it.
+ *
+ * The window start is clamped to 0 so that series shorter than
+ * CHART_WINDOW still produce channel points aligned to their prices
+ * rather than indexing off the front of the array.
+ */
+function buildChartData(candles, entryChannel) {
+  const start = Math.max(0, candles.length - CHART_WINDOW);
+  const window = candles.slice(start);
+
+  return {
+    prices: window.map((c) => ({ date: c.date, value: c.close })),
+    upperChannel: window.map((c, i) => ({
+      date: c.date,
+      value: entryChannel.upper[start + i],
+    })),
+    lowerChannel: window.map((c, i) => ({
+      date: c.date,
+      value: entryChannel.lower[start + i],
+    })),
+    volumes: window.map((c) => ({ date: c.date, value: c.volume })),
   };
 }
 

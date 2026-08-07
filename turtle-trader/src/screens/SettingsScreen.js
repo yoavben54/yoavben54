@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,10 +15,16 @@ import { COLORS, SPACING } from '../constants/theme';
 import { formatNumber } from '../utils/format';
 
 export default function SettingsScreen() {
-  const { settings, dispatch, watchlist } = useApp();
+  const { settings, dispatch, watchlist, hydrated } = useApp();
   const [localSettings, setLocalSettings] = useState({ ...settings });
   const [newSymbol, setNewSymbol] = useState('');
   const [hasChanges, setHasChanges] = useState(false);
+
+  // Stored settings can arrive after this screen mounts. Adopt them unless
+  // the user has already started editing, which would discard their input.
+  useEffect(() => {
+    if (hydrated && !hasChanges) setLocalSettings({ ...settings });
+  }, [hydrated, settings, hasChanges]);
 
   const updateLocal = (key, value) => {
     setLocalSettings((prev) => ({ ...prev, [key]: value }));
@@ -137,15 +143,29 @@ export default function SettingsScreen() {
 
         <View style={styles.card}>
           <SettingRow
-            label="Refresh Interval (sec)"
-            value={localSettings.refreshInterval}
-            onChange={(v) => updateLocal('refreshInterval', parseInt(v) || 60)}
+            label="Price Refresh (sec)"
+            value={localSettings.quoteInterval}
+            onChange={(v) => updateLocal('quoteInterval', parseInt(v) || 60)}
+          />
+          <SettingRow
+            label="Signal Scan (sec)"
+            value={localSettings.scanInterval}
+            onChange={(v) => updateLocal('scanInterval', parseInt(v) || 300)}
           />
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Enable Alerts</Text>
             <Switch
               value={localSettings.alertsEnabled}
               onValueChange={(v) => updateLocal('alertsEnabled', v)}
+              trackColor={{ true: COLORS.primary, false: COLORS.card }}
+              thumbColor={COLORS.text}
+            />
+          </View>
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>Push Notifications</Text>
+            <Switch
+              value={localSettings.notificationsEnabled}
+              onValueChange={(v) => updateLocal('notificationsEnabled', v)}
               trackColor={{ true: COLORS.primary, false: COLORS.card }}
               thumbColor={COLORS.text}
             />

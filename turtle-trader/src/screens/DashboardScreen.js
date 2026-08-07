@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useState } from 'react';
+import React, { useEffect, useCallback, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ export default function DashboardScreen({ navigation }) {
     opportunities,
     loading,
     refreshing,
+    hydrated,
     lastUpdate,
     initialLoad,
     refreshData,
@@ -31,10 +32,15 @@ export default function DashboardScreen({ navigation }) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterSignal, setFilterSignal] = useState('ALL');
+  const didLoad = useRef(false);
 
+  // Wait for stored settings and watchlist before the first fetch, so the
+  // opening scan reflects the user's saved list rather than the defaults.
   useEffect(() => {
+    if (!hydrated || didLoad.current) return;
+    didLoad.current = true;
     initialLoad();
-  }, []);
+  }, [hydrated, initialLoad]);
 
   const onRefresh = useCallback(() => {
     refreshData();
